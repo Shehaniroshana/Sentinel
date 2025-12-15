@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.*.local
+*.log
+tmp/
+dist/
+.idea/
+.vscode/
+*.exe
+*.test
+coverage.html
+coverage.out
