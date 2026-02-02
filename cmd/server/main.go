@@ -2,13 +2,20 @@ package main
 
 import (
 	"Sentinel/config"
+	httpHandler "Sentinel/internal/adapters/handler/http"
+	"Sentinel/internal/adapters/repository"
+	"Sentinel/internal/adapters/service"
 	"Sentinel/internal/core/domain"
 	"Sentinel/internal/database"
 	"Sentinel/pkg/logger"
+	"context"
+	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"go.uber.org/zap"
 	gormlogger "gorm.io/gorm/logger"
@@ -55,13 +62,49 @@ func main() {
 	}
 	logger.Info("Database migration completed")
 
-	// 4. Setup Graceful Shutdown
+	// 4. Initialize Core Components (Clean Arch Wiring)
+	// Repositories
+	userRepo := repository.NewUserRepository(db)
+	tokenRepo := repository.NewTokenRepository(db)
+
+	// Services
+	passwordSvc := service.NewPasswordService()
+	tokenSvc := service.NewTokenService(cfg)
+	authSvc := service.NewAuthService(userRepo, tokenRepo, passwordSvc, tokenSvc)
+
+	// Handlers
+	authHandler := httpHandler.NewAuthHandler(authSvc)
+
+	// Router
+	router := httpHandler.NewRouter(authHandler, tokenSvc)
+
+	// 5. Start Server
+	srv := &http.Server{
+		Addr:    fmt.Sprintf("%s:%s", cfg.Server.Host, cfg.Server.Port),
+		Handler: router,
+	}
+
+	go func() {
+		logger.Info("Starting HTTP Server", zap.String("addr", srv.Addr))
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logger.Fatal("HTTP server failed", zap.Error(err))
+		}
+	}()
+
+	// 6. Setup Graceful Shutdown
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 
 	// Block until signal is received
 	<-quit
 	logger.Info("Shutting down server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		logger.Error("Server forced to shutdown", zap.Error(err))
+	}
 
 	// Close database connection
 	if err := sqlDB.Close(); err != nil {

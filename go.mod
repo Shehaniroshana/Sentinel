@@ -3,6 +3,8 @@ module Sentinel
 go 1.25
 
 require (
+	github.com/go-chi/chi/v5 v5.2.4
+	github.com/go-chi/cors v1.2.2
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/spf13/viper v1.21.0
 	go.uber.org/zap v1.27.1
