@@ -2,6 +2,7 @@ package main
 
 import (
 	"Sentinel/config"
+	"Sentinel/internal/core/domain"
 	"Sentinel/internal/database"
 	"Sentinel/pkg/logger"
 	"log"
@@ -46,6 +47,13 @@ func main() {
 		logger.Fatal("Database ping failed", zap.Error(err))
 	}
 	logger.Info("Database connected successfully")
+
+	// 3.5 Auto-Migrate (For now, use proper migrations in prod)
+	err = db.AutoMigrate(&domain.User{}, &domain.RefreshToken{})
+	if err != nil {
+		logger.Fatal("Database migration failed", zap.Error(err))
+	}
+	logger.Info("Database migration completed")
 
 	// 4. Setup Graceful Shutdown
 	quit := make(chan os.Signal, 1)
