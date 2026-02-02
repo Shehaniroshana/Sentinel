@@ -7,6 +7,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 func NewRouter(authHandler *AuthHandler, tokenSvc ports.TokenService) http.Handler {
@@ -23,6 +24,9 @@ func NewRouter(authHandler *AuthHandler, tokenSvc ports.TokenService) http.Handl
 		AllowCredentials: true,
 		MaxAge:           300,
 	}))
+
+	// Swagger UI
+	r.Get("/swagger/*", httpSwagger.WrapHandler)
 
 	r.Route("/auth", func(r chi.Router) {
 		r.Post("/register", authHandler.Register)
