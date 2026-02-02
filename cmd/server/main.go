@@ -2,6 +2,7 @@ package main
 
 import (
 	"Sentinel/config"
+	_ "Sentinel/docs" // Import generated docs
 	httpHandler "Sentinel/internal/adapters/handler/http"
 	"Sentinel/internal/adapters/repository"
 	"Sentinel/internal/adapters/service"
@@ -21,6 +22,23 @@ import (
 	gormlogger "gorm.io/gorm/logger"
 )
 
+// @title Sentinel Auth API
+// @version 1.0
+// @description Enterprise Authentication Service
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8080
+// @BasePath /
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 func main() {
 	// 1. Load Configuration
 	cfg, err := config.Load()
