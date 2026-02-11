@@ -34,7 +34,7 @@ Sentinel is an enterprise-grade Authentication & Identity System built with Go. 
 
 ### Prerequisites
 
-- [Go](https://go.dev/dl/) (version 1.23 or newer)
+- [Go](https://go.dev/dl/) (version 1.22 or newer - Go 1.24+ will be auto-downloaded)
 - [Docker](https://www.docker.com/products/docker-desktop) & Docker Compose
 
 ### 📦 Installation
@@ -64,7 +64,11 @@ The server will start at `http://localhost:8080`.
 #### Option 2: Local Development
 Ensure you have a PostgreSQL instance running and updated in `.env`.
 ```bash
-make run
+# Using the startup script (recommended)
+./start-server.sh
+
+# Or directly with Go
+GOTOOLCHAIN=auto go run cmd/server/main.go
 ```
 
 ## 📖 API Documentation
@@ -73,6 +77,27 @@ Sentinel comes with built-in Swagger documentation.
 
 1.  Start the application.
 2.  Navigate to **[http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html)** in your browser.
+
+## 🗄️ Database Migrations
+
+Sentinel includes an automatic migration system that runs on startup.
+
+### Migration Management
+```bash
+# Check migration status
+./migrate.sh status
+
+# Create new migration
+./migrate.sh create add_user_avatar
+
+# Run migrations manually (optional - automatic on startup)
+./migrate.sh up
+
+# Rollback migration
+./migrate.sh down 001_create_users
+```
+
+Migrations are automatically applied when the server starts. See [migrations/README.md](migrations/README.md) for detailed documentation.
 
 ## 🧪 Testing
 
@@ -95,7 +120,10 @@ go test -v ./tests/integration/...
 
 ```
 Sentinel/
+├── start-server.sh     # Server startup script with auto Go toolchain
+├── migrate.sh          # Migration management script
 ├── cmd/
+│   ├── migrate/        # Migration CLI tool
 │   └── server/         # Application entry point
 ├── config/             # Configuration loading (Viper)
 ├── internal/
@@ -106,7 +134,9 @@ Sentinel/
 │   ├── core/           # Pure Domain Logic
 │   │   ├── domain/     # Entities (User, Token)
 │   │   └── ports/      # Interfaces (Service, Repository)
-│   └── database/       # DB Connection logic
+│   ├── database/       # DB Connection logic
+│   └── migration/      # Migration system
+├── migrations/         # Database migration files (*.up.sql, *.down.sql)
 ├── pkg/
 │   └── logger/         # Shared Logger utility
 ├── tests/              # Integration tests & Mocks
